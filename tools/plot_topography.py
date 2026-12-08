@@ -41,7 +41,9 @@ def display_ascii_topography(grid):
     v_range = max_v - min_v if max_v > min_v else 1.0
     
     print("================================================================================")
-    print("Pellicle 300mm Wafer Surface Height Topography Map (64-Point Inspection)")
+    rows = len(grid)
+    columns = max(map(len, grid))
+    print(f"Pellicle Wafer Surface Height Topography ({rows} x {columns}; {len(vals)} sampled positions)")
     print(f"Height Elevation Range: Min={min_v:.1f} nm, Max={max_v:.1f} nm (PV={max_v - min_v:.1f} nm)")
     print("================================================================================")
     
@@ -57,8 +59,7 @@ def display_ascii_topography(grid):
         print(line)
         
     print("================================================================================")
-    print("Height Scale: [ ] < 5nm | [.] 10nm | [-] 25nm | [*] 40nm | [@] > 55nm")
-    print("Depth of Focus Budget: DoF = +/- 45.0 nm -> STATUS: PASS")
+    print(f"Relative height scale: low to high ({' '.join(repr(symbol) for symbol in symbols)})")
     print("================================================================================")
 
 def main():
