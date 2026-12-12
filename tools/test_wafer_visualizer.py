@@ -1,0 +1,36 @@
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
+
+
+class WaferVisualizerTest(unittest.TestCase):
+    def test_explicit_output_uses_caller_directory_and_leaves_default_alone(self):
+        with tempfile.TemporaryDirectory() as workspace:
+            root = Path(workspace)
+            checkout = root / "checkout"
+            script = checkout / "tools" / "wafer_visualizer.py"
+            script.parent.mkdir(parents=True)
+            shutil.copy2(Path(__file__).with_name(script.name), script)
+            default = checkout / "docs" / "wafer_map.svg"
+            default.parent.mkdir()
+            default.write_text("existing map", encoding="utf-8")
+            output = root / "custom map.svg"
+
+            result = subprocess.run(
+                [sys.executable, str(script), "--output", output.name],
+                cwd=root, capture_output=True, text=True, check=True,
+            )
+
+            self.assertEqual(default.read_text(encoding="utf-8"), "existing map")
+            self.assertIn("Exported wafer map SVG", result.stdout)
+            svg = ET.parse(output).getroot()
+            self.assertEqual(svg.tag, "{http://www.w3.org/2000/svg}svg")
+            self.assertEqual(len(svg.findall("{http://www.w3.org/2000/svg}text")), 57)
+
+
+if __name__ == "__main__":
+    unittest.main()

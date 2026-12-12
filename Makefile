@@ -30,6 +30,7 @@ test: all lint
 	python3 tests/integration/test_suite.py
 	python3 tests/integration/test_fault_drills.py
 	python3 tests/integration/test_regressions.py
+	python3 tools/test_wafer_visualizer.py
 	@echo "\n========================================================"
 	@echo "ALL PELLICLE MULTI-TIER VERIFICATION SUITES PASSED (0 FAILS)"
 	@echo "========================================================\n"
