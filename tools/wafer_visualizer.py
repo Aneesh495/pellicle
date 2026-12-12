@@ -4,8 +4,8 @@ Pellicle 300mm Silicon Wafer Die Map & Topography Visualizer
 Renders ANSI terminal representations and exports vector SVG maps of the exposure layout.
 """
 
+import argparse
 import math
-import sys
 import os
 
 WAFER_RADIUS_MM = 150.0
@@ -104,16 +104,23 @@ def export_svg(dies, filepath):
     svg.append(f'<polygon points="{cx-6},{cy + WAFER_RADIUS_MM*scale} {cx+6},{cy + WAFER_RADIUS_MM*scale} {cx},{cy + WAFER_RADIUS_MM*scale - 8}" fill="#e2e8f0"/>')
     svg.append('</svg>')
     
-    with open(filepath, 'w') as f:
+    with open(filepath, 'w', encoding='utf-8') as f:
         f.write("\n".join(svg))
     print(f"Exported wafer map SVG to: {filepath}")
 
 def main():
+    out_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'docs'))
+    parser = argparse.ArgumentParser(description="Render the wafer layout and export SVG.")
+    parser.add_argument("--output", help="SVG destination (default: docs/wafer_map.svg)")
+    args = parser.parse_args()
+    if args.output is None:
+        os.makedirs(out_dir, exist_ok=True)
+        output = os.path.join(out_dir, 'wafer_map.svg')
+    else:
+        output = args.output
     dies = generate_wafer_layout()
     render_terminal_map(dies)
-    out_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'docs'))
-    os.makedirs(out_dir, exist_ok=True)
-    export_svg(dies, os.path.join(out_dir, 'wafer_map.svg'))
+    export_svg(dies, output)
 
 if __name__ == '__main__':
     main()
