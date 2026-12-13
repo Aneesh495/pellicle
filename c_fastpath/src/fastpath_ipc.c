@@ -51,12 +51,18 @@ static ssize_t recv_exact(int fd, void *buf, size_t len) {
 int fastpath_ipc_server_init(fastpath_server_t *server, const char *socket_path) {
     if (!server) return -1;
     memset(server, 0, sizeof(fastpath_server_t));
-    
-    if (socket_path && strlen(socket_path) > 0) {
-        strncpy(server->socket_path, socket_path, sizeof(server->socket_path) - 1);
-    } else {
-        strncpy(server->socket_path, PELLICLE_DEFAULT_SOCKET_PATH, sizeof(server->socket_path) - 1);
+    server->server_fd = -1;
+
+    struct sockaddr_un addr = {0};
+    const char *path = socket_path && *socket_path ? socket_path : PELLICLE_DEFAULT_SOCKET_PATH;
+    size_t path_length = strlen(path);
+    if (path_length >= sizeof(addr.sun_path) || path_length >= sizeof(server->socket_path)) {
+        errno = ENAMETOOLONG;
+        return -1;
     }
+    memcpy(server->socket_path, path, path_length + 1);
+    addr.sun_family = AF_UNIX;
+    memcpy(addr.sun_path, path, path_length + 1);
     
     /* Remove existing socket file */
     unlink(server->socket_path);
@@ -69,11 +75,6 @@ int fastpath_ipc_server_init(fastpath_server_t *server, const char *socket_path)
     /* Set non-blocking on listening socket */
     int flags = fcntl(server->server_fd, F_GETFL, 0);
     fcntl(server->server_fd, F_SETFL, flags | O_NONBLOCK);
-    
-    struct sockaddr_un addr;
-    memset(&addr, 0, sizeof(addr));
-    addr.sun_family = AF_UNIX;
-    strncpy(addr.sun_path, server->socket_path, sizeof(addr.sun_path) - 1);
     
     if (bind(server->server_fd, (struct sockaddr *)&addr, sizeof(addr)) < 0) {
         close(server->server_fd);

@@ -1,0 +1,16 @@
+name: Linux C fastpath
+on:
+  push:
+    branches: [main]
+    paths: ["c_fastpath/**", "tests/c/**", ".github/workflows/linux-native.yml"]
+  pull_request:
+    paths: ["c_fastpath/**", "tests/c/**", ".github/workflows/linux-native.yml"]
+permissions:
+  contents: read
+jobs:
+  gcc:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: make c CC=gcc
+      - run: ./bin/test_fastpath
