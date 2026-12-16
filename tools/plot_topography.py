@@ -32,7 +32,7 @@ def compute_topography_grid(n_points=8):
     return grid
 
 def display_ascii_topography(grid):
-    symbols = [' ', '.', ':', '-', '=', '+', '*', '#', '%', '@']
+    symbols = ['.', ':', '-', '=', '+', '*', '#', '%', '@']
     
     # Find min and max over non-None values
     vals = [v for row in grid for v in row if v is not None]
