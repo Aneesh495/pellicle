@@ -1,3 +1,5 @@
+import contextlib
+import io
 import shutil
 import subprocess
 import sys
@@ -6,8 +8,19 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
+from plot_topography import display_ascii_topography
+
 
 class WaferVisualizerTest(unittest.TestCase):
+    def test_measured_minimum_is_visible_next_to_unsampled_positions(self):
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            display_ascii_topography([[None, -1.0], [2.0, -1.0]])
+        lines = output.getvalue().splitlines()
+        self.assertEqual(lines[4], "      . ")
+        self.assertEqual(lines[5], "   @  . ")
+        self.assertIn("2 x 2; 3 sampled positions", lines[1])
+
     def test_explicit_output_uses_caller_directory_and_leaves_default_alone(self):
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
