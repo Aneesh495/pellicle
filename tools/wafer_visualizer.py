@@ -106,21 +106,23 @@ def export_svg(dies, filepath):
     
     with open(filepath, 'w', encoding='utf-8') as f:
         f.write("\n".join(svg))
-    print(f"Exported wafer map SVG to: {filepath}")
 
 def main():
     out_dir = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', 'docs'))
     parser = argparse.ArgumentParser(description="Render the wafer layout and export SVG.")
     parser.add_argument("--output", help="SVG destination (default: docs/wafer_map.svg)")
     args = parser.parse_args()
-    if args.output is None:
-        os.makedirs(out_dir, exist_ok=True)
-        output = os.path.join(out_dir, 'wafer_map.svg')
-    else:
-        output = args.output
+    output = args.output if args.output is not None else os.path.join(out_dir, 'wafer_map.svg')
     dies = generate_wafer_layout()
+    try:
+        if args.output is None:
+            os.makedirs(out_dir, exist_ok=True)
+        export_svg(dies, output)
+    except OSError as error:
+        parser.exit(1, f"Cannot write wafer map SVG to {output}: {error.strerror}\n")
     render_terminal_map(dies)
-    export_svg(dies, output)
+    print(f"Exported wafer map SVG to: {output}")
+
 
 if __name__ == '__main__':
     main()
