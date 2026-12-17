@@ -21,6 +21,21 @@ class WaferVisualizerTest(unittest.TestCase):
         self.assertEqual(lines[5], "   @  . ")
         self.assertIn("2 x 2; 3 sampled positions", lines[1])
 
+    def test_bad_svg_destination_fails_before_printing_a_map(self):
+        script = Path(__file__).with_name("wafer_visualizer.py").resolve()
+        with tempfile.TemporaryDirectory() as workspace:
+            for target in (Path(workspace), Path(workspace) / "missing" / "map.svg"):
+                with self.subTest(target=target):
+                    result = subprocess.run(
+                        [sys.executable, str(script), "--output", str(target)],
+                        cwd=workspace, capture_output=True, text=True, timeout=10,
+                    )
+                    self.assertEqual(result.returncode, 1)
+                    self.assertIn("Cannot write wafer map SVG", result.stderr)
+                    self.assertIn(str(target), result.stderr)
+                    self.assertNotIn("Traceback", result.stderr)
+                    self.assertEqual(result.stdout, "")
+
     def test_explicit_output_uses_caller_directory_and_leaves_default_alone(self):
         with tempfile.TemporaryDirectory() as workspace:
             root = Path(workspace)
