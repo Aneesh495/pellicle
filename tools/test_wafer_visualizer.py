@@ -21,6 +21,17 @@ class WaferVisualizerTest(unittest.TestCase):
         self.assertEqual(lines[5], "   @  . ")
         self.assertIn("2 x 2; 3 sampled positions", lines[1])
 
+
+    def test_unsampled_grid_renders_without_inventing_heights(self):
+        for grid, dimensions in (([], "0 x 0"), ([[None, None], [None, None]], "2 x 2")):
+            with self.subTest(grid=grid):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    display_ascii_topography(grid)
+                self.assertIn(f"{dimensions}; 0 sampled positions", output.getvalue())
+                self.assertIn("No measured heights", output.getvalue())
+                self.assertNotIn("Height Elevation Range", output.getvalue())
+
     def test_bad_svg_destination_fails_before_printing_a_map(self):
         script = Path(__file__).with_name("wafer_visualizer.py").resolve()
         with tempfile.TemporaryDirectory() as workspace:

@@ -36,6 +36,12 @@ def display_ascii_topography(grid):
     
     # Find min and max over non-None values
     vals = [v for row in grid for v in row if v is not None]
+    if not vals:
+        rows = len(grid)
+        columns = max(map(len, grid), default=0)
+        print(f"Pellicle Wafer Surface Height Topography ({rows} x {columns}; 0 sampled positions)")
+        print("No measured heights in this grid.")
+        return
     min_v = min(vals)
     max_v = max(vals)
     v_range = max_v - min_v if max_v > min_v else 1.0
