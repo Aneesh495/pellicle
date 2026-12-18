@@ -70,6 +70,7 @@ def display_ascii_topography(grid):
 
 def main():
     grid = compute_topography_grid(10)
+    print("Simulated demo: no wafer measurements were read.")
     display_ascii_topography(grid)
 
 if __name__ == '__main__':

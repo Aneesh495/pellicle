@@ -12,6 +12,16 @@ from plot_topography import display_ascii_topography
 
 
 class WaferVisualizerTest(unittest.TestCase):
+    def test_topography_cli_identifies_its_generated_samples_as_simulated(self):
+        script = Path(__file__).with_name("plot_topography.py").resolve()
+        result = subprocess.run(
+            [sys.executable, str(script)], capture_output=True, text=True,
+            timeout=10, check=True,
+        )
+        self.assertIn("Simulated demo: no wafer measurements were read.", result.stdout)
+        self.assertIn("Height Elevation Range:", result.stdout)
+        self.assertNotIn("No measured heights", result.stdout)
+
     def test_measured_minimum_is_visible_next_to_unsampled_positions(self):
         output = io.StringIO()
         with contextlib.redirect_stdout(output):
