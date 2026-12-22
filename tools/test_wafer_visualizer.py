@@ -8,7 +8,7 @@ import unittest
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from plot_topography import display_ascii_topography
+from plot_topography import compute_topography_grid, display_ascii_topography
 
 
 class WaferVisualizerTest(unittest.TestCase):
@@ -41,6 +41,21 @@ class WaferVisualizerTest(unittest.TestCase):
                 self.assertIn(f"{dimensions}; 0 sampled positions", output.getvalue())
                 self.assertIn("No measured heights", output.getvalue())
                 self.assertNotIn("Height Elevation Range", output.getvalue())
+
+    def test_invalid_topography_resolution_is_rejected(self):
+        for size in (0, 1, -2, True, 2.5):
+            with self.subTest(size=size), self.assertRaisesRegex(ValueError, "grid resolution"):
+                compute_topography_grid(size)
+        self.assertEqual(len(compute_topography_grid(3)), 3)
+
+    def test_nonfinite_samples_fail_before_printing_any_report(self):
+        for sample in (float("nan"), float("inf"), -float("inf")):
+            with self.subTest(sample=sample):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    with self.assertRaisesRegex(ValueError, "finite topography sample"):
+                        display_ascii_topography([[1.0, sample]])
+                self.assertEqual(output.getvalue(), "")
 
     def test_bad_svg_destination_fails_before_printing_a_map(self):
         script = Path(__file__).with_name("wafer_visualizer.py").resolve()
