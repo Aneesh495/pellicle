@@ -9,6 +9,8 @@ import math
 import sys
 
 def compute_topography_grid(n_points=8):
+    if type(n_points) is not int or n_points < 2:
+        raise ValueError("grid resolution must be an integer >= 2")
     grid = []
     r_max = 145.0 # mm
     step = (2.0 * r_max) / (n_points - 1)
@@ -36,6 +38,8 @@ def display_ascii_topography(grid):
     
     # Find min and max over non-None values
     vals = [v for row in grid for v in row if v is not None]
+    if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) for v in vals):
+        raise ValueError("expected finite topography sample or None")
     if not vals:
         rows = len(grid)
         columns = max(map(len, grid), default=0)
