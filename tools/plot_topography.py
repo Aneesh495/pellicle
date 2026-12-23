@@ -36,23 +36,28 @@ def compute_topography_grid(n_points=8):
 def display_ascii_topography(grid):
     symbols = ['.', ':', '-', '=', '+', '*', '#', '%', '@']
     
+    columns = len(grid[0]) if grid else 0
+    if any(len(row) != columns for row in grid):
+        raise ValueError("expected rectangular topography grid")
+
     # Find min and max over non-None values
     vals = [v for row in grid for v in row if v is not None]
     if any(not isinstance(v, (int, float)) or isinstance(v, bool) or not math.isfinite(v) for v in vals):
         raise ValueError("expected finite topography sample or None")
     if not vals:
         rows = len(grid)
-        columns = max(map(len, grid), default=0)
         print(f"Pellicle Wafer Surface Height Topography ({rows} x {columns}; 0 sampled positions)")
         print("No measured heights in this grid.")
         return
     min_v = min(vals)
     max_v = max(vals)
-    v_range = max_v - min_v if max_v > min_v else 1.0
+    span = max_v - min_v
+    if not math.isfinite(span):
+        raise ValueError("topography height range is not finite")
+    v_range = span if span > 0 else 1.0
     
     print("================================================================================")
     rows = len(grid)
-    columns = max(map(len, grid))
     print(f"Pellicle Wafer Surface Height Topography ({rows} x {columns}; {len(vals)} sampled positions)")
     print(f"Height Elevation Range: Min={min_v:.1f} nm, Max={max_v:.1f} nm (PV={max_v - min_v:.1f} nm)")
     print("================================================================================")
