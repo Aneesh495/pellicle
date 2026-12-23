@@ -42,6 +42,16 @@ class WaferVisualizerTest(unittest.TestCase):
                 self.assertIn("No measured heights", output.getvalue())
                 self.assertNotIn("Height Elevation Range", output.getvalue())
 
+    def test_ragged_grid_or_unrepresentable_range_fails_before_reporting(self):
+        for grid in ([[1.0, 2.0], [3.0]], [[None], []],
+                     [[-1e308, 1e308]]):
+            with self.subTest(grid=grid):
+                output = io.StringIO()
+                with contextlib.redirect_stdout(output):
+                    with self.assertRaises(ValueError):
+                        display_ascii_topography(grid)
+                self.assertEqual(output.getvalue(), "")
+
     def test_invalid_topography_resolution_is_rejected(self):
         for size in (0, 1, -2, True, 2.5):
             with self.subTest(size=size), self.assertRaisesRegex(ValueError, "grid resolution"):
